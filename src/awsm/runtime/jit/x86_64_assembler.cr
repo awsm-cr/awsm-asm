@@ -340,6 +340,10 @@ module Awsm::Runtime::JIT
       rex(true, r: src, b: dst); emit(0x21_u8); modrm(3_u8, src, dst)
     end
 
+    def and_imm8(dst : UInt8, imm : Int8) : Nil
+      rex(true, b: dst); emit(0x83_u8); modrm(3_u8, 4_u8, dst); emit(imm.to_u8!)
+    end
+
     def or_q(dst : UInt8, src : UInt8) : Nil
       rex(true, r: src, b: dst); emit(0x09_u8); modrm(3_u8, src, dst)
     end
