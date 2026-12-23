@@ -105,7 +105,7 @@ module Awsm::Runtime::JIT
     # Appends a 32-bit unsigned integer in little-endian byte order.
     #
     # - `v`: 32-bit unsigned value to emit.
-    def emit_u32(v : UInt32) : Nil
+    private def emit_u32(v : UInt32) : Nil
       @code << (v & 0xFF_u32).to_u8
       @code << ((v >> 8) & 0xFF_u32).to_u8
       @code << ((v >> 16) & 0xFF_u32).to_u8
@@ -115,14 +115,14 @@ module Awsm::Runtime::JIT
     # Appends a 32-bit signed integer in little-endian two's-complement byte order.
     #
     # - `v`: 32-bit signed value to emit.
-    def emit_i32(v : Int32) : Nil
+    private def emit_i32(v : Int32) : Nil
       emit_u32(v.unsafe_as(UInt32))
     end
 
     # Appends a 64-bit unsigned integer in little-endian byte order.
     #
     # - `v`: 64-bit unsigned value to emit.
-    def emit_u64(v : UInt64) : Nil
+    private def emit_u64(v : UInt64) : Nil
       emit_u32((v & 0xFFFF_FFFF_u64).to_u32)
       emit_u32((v >> 32).to_u32)
     end

@@ -165,6 +165,7 @@ module Awsm::Runtime::JIT
 
     # Releases the underlying `mmap`ed executable memory region when this buffer
     # is finalized by the garbage collector.
+    # :nodoc:
     def finalize
       {% if flag?(:darwin) || flag?(:linux) %}
         LibJIT.munmap(@ptr, @size) unless @ptr.null?
