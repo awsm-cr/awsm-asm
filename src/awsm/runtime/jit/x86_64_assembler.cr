@@ -33,6 +33,8 @@ module Awsm::Runtime::JIT
       A  = 0x7 # unsigned >  (CF=0 && ZF=0)
       S  = 0x8 # sign
       NS = 0x9 # not sign
+      P  = 0xA # parity (PF=1, unordered / NaN)
+      NP = 0xB # not parity (PF=0, ordered)
       L  = 0xC # signed <
       GE = 0xD # signed >=
       LE = 0xE # signed <=
@@ -224,6 +226,75 @@ module Awsm::Runtime::JIT
       rex(true, r: src, x: index, b: base)
       emit(0x89_u8)
       emit_mem_indexed(src, base, index)
+    end
+
+    # MOVZX dst32, BYTE PTR [base + index] (zero-extended 8-bit load)
+    def movzx_load8_idx(dst : UInt8, base : UInt8, index : UInt8) : Nil
+      rex(false, r: dst, x: index, b: base)
+      emit(0x0F_u8)
+      emit(0xB6_u8)
+      emit_mem_indexed(dst, base, index)
+    end
+
+    # MOV BYTE PTR [base + index], src8
+    def mov_store8_idx(base : UInt8, index : UInt8, src : UInt8) : Nil
+      byte = 0x40_u8
+      byte |= 0x04_u8 if (src & 8_u8) != 0
+      byte |= 0x02_u8 if (index & 8_u8) != 0
+      byte |= 0x01_u8 if (base & 8_u8) != 0
+      emit(byte) if byte != 0x40_u8 || src >= 4_u8
+      emit(0x88_u8)
+      emit_mem_indexed(src, base, index)
+    end
+
+    # --- SSE2 Scalar Double-Precision (XMM0..XMM7) ---
+
+    XMM0 = 0_u8
+    XMM1 = 1_u8
+
+    # MOVQ xmm, r64
+    def movq_xmm_r64(xmm : UInt8, r64 : UInt8) : Nil
+      emit(0x66_u8); rex(true, r: xmm, b: r64); emit(0x0F_u8); emit(0x6E_u8); modrm(3_u8, xmm, r64)
+    end
+
+    # MOVQ r64, xmm
+    def movq_r64_xmm(r64 : UInt8, xmm : UInt8) : Nil
+      emit(0x66_u8); rex(true, r: xmm, b: r64); emit(0x0F_u8); emit(0x7E_u8); modrm(3_u8, xmm, r64)
+    end
+
+    # ADDSD dst, src
+    def addsd(dst : UInt8, src : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: dst, b: src); emit(0x0F_u8); emit(0x58_u8); modrm(3_u8, dst, src)
+    end
+
+    # SUBSD dst, src
+    def subsd(dst : UInt8, src : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: dst, b: src); emit(0x0F_u8); emit(0x5C_u8); modrm(3_u8, dst, src)
+    end
+
+    # MULSD dst, src
+    def mulsd(dst : UInt8, src : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: dst, b: src); emit(0x0F_u8); emit(0x59_u8); modrm(3_u8, dst, src)
+    end
+
+    # DIVSD dst, src
+    def divsd(dst : UInt8, src : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: dst, b: src); emit(0x0F_u8); emit(0x5E_u8); modrm(3_u8, dst, src)
+    end
+
+    # UCOMISD lhs, rhs
+    def ucomisd(lhs : UInt8, rhs : UInt8) : Nil
+      emit(0x66_u8); rex(false, r: lhs, b: rhs); emit(0x0F_u8); emit(0x2E_u8); modrm(3_u8, lhs, rhs)
+    end
+
+    # CVTSI2SD xmm, r32 (signed 32-bit int -> f64)
+    def cvtsi2sd_w(xmm : UInt8, r32 : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: xmm, b: r32); emit(0x0F_u8); emit(0x2A_u8); modrm(3_u8, xmm, r32)
+    end
+
+    # CVTSI2SD xmm, r64 (signed 64-bit int -> f64; used for zero-extended u32 -> f64)
+    def cvtsi2sd_q(xmm : UInt8, r64 : UInt8) : Nil
+      emit(0xF2_u8); rex(true, r: xmm, b: r64); emit(0x0F_u8); emit(0x2A_u8); modrm(3_u8, xmm, r64)
     end
 
     # MOVSXD dst64, src32

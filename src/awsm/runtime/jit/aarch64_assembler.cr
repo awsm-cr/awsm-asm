@@ -326,6 +326,68 @@ module Awsm::Runtime::JIT
       emit(0xF8206800_u32 | (rm << 16) | (rn << 5) | rt)
     end
 
+    # LDRB Wt, [Xn, Xm] (register offset, unscaled, zero-extended)
+    def ldrb_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x38606800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # STRB Wt, [Xn, Xm] (register offset, unscaled)
+    def strb_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x38206800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # --- Scalar Floating-Point (Double-Precision D0..D31) ---
+
+    D0 = 0_u32
+    D1 = 1_u32
+    D2 = 2_u32
+    D3 = 3_u32
+
+    # FMOV Dd, Xn (bit-cast 64-bit GPR -> double FP register)
+    def fmov_d_from_x(dd : UInt32, xn : UInt32) : Nil
+      emit(0x9E670000_u32 | (xn << 5) | dd)
+    end
+
+    # FMOV Xd, Dn (bit-cast double FP register -> 64-bit GPR)
+    def fmov_x_from_d(xd : UInt32, dn : UInt32) : Nil
+      emit(0x9E660000_u32 | (dn << 5) | xd)
+    end
+
+    # FADD Dd, Dn, Dm
+    def fadd_d(dd : UInt32, dn : UInt32, dm : UInt32) : Nil
+      emit(0x1E602800_u32 | (dm << 16) | (dn << 5) | dd)
+    end
+
+    # FSUB Dd, Dn, Dm
+    def fsub_d(dd : UInt32, dn : UInt32, dm : UInt32) : Nil
+      emit(0x1E603800_u32 | (dm << 16) | (dn << 5) | dd)
+    end
+
+    # FMUL Dd, Dn, Dm
+    def fmul_d(dd : UInt32, dn : UInt32, dm : UInt32) : Nil
+      emit(0x1E600800_u32 | (dm << 16) | (dn << 5) | dd)
+    end
+
+    # FDIV Dd, Dn, Dm
+    def fdiv_d(dd : UInt32, dn : UInt32, dm : UInt32) : Nil
+      emit(0x1E601800_u32 | (dm << 16) | (dn << 5) | dd)
+    end
+
+    # FCMP Dn, Dm (sets NZCV; NaN -> N=0,Z=0,C=1,V=1)
+    def fcmp_d(dn : UInt32, dm : UInt32) : Nil
+      emit(0x1E602000_u32 | (dm << 16) | (dn << 5))
+    end
+
+    # SCVTF Dd, Wn (signed 32-bit int -> f64)
+    def scvtf_d_w(dd : UInt32, wn : UInt32) : Nil
+      emit(0x1E620000_u32 | (wn << 5) | dd)
+    end
+
+    # UCVTF Dd, Wn (unsigned 32-bit int -> f64)
+    def ucvtf_d_w(dd : UInt32, wn : UInt32) : Nil
+      emit(0x1E630000_u32 | (wn << 5) | dd)
+    end
+
     # LDR Xt, [Xn], #simm9  (post-index)
     def ldr_post(rt : UInt32, rn : UInt32, simm9 : Int32) : Nil
       emit(0xF8400400_u32 | ((simm9.to_u32! & 0x1FF_u32) << 12) | (rn << 5) | rt)
