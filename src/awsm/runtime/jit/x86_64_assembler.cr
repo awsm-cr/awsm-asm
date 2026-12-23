@@ -251,6 +251,27 @@ module Awsm::Runtime::JIT
 
     XMM0 = 0_u8
     XMM1 = 1_u8
+    XMM2 = 2_u8
+    XMM3 = 3_u8
+    XMM4 = 4_u8
+    XMM5 = 5_u8
+    XMM6 = 6_u8
+    XMM7 = 7_u8
+
+    # MOVSD dst, src (register-to-register)
+    def movsd_reg(dst : UInt8, src : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: dst, b: src); emit(0x0F_u8); emit(0x10_u8); modrm(3_u8, dst, src)
+    end
+
+    # MOVSD dst, [base + disp]
+    def movsd_load(dst : UInt8, base : UInt8, disp : Int32 = 0) : Nil
+      emit(0xF2_u8); rex(false, r: dst, b: base); emit(0x0F_u8); emit(0x10_u8); emit_mem(dst, base, disp)
+    end
+
+    # MOVSD [base + disp], src
+    def movsd_store(base : UInt8, disp : Int32, src : UInt8) : Nil
+      emit(0xF2_u8); rex(false, r: src, b: base); emit(0x0F_u8); emit(0x11_u8); emit_mem(src, base, disp)
+    end
 
     # MOVQ xmm, r64
     def movq_xmm_r64(xmm : UInt8, r64 : UInt8) : Nil
@@ -332,6 +353,10 @@ module Awsm::Runtime::JIT
 
     def shl_w_cl(dst : UInt8) : Nil
       rex(false, b: dst); emit(0xD3_u8); modrm(3_u8, 4_u8, dst)
+    end
+
+    def shl_w_imm(dst : UInt8, imm : UInt8) : Nil
+      rex(false, b: dst); emit(0xC1_u8); modrm(3_u8, 4_u8, dst); emit(imm & 31_u8)
     end
 
     def shr_w_cl(dst : UInt8) : Nil

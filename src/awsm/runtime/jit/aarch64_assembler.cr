@@ -162,6 +162,18 @@ module Awsm::Runtime::JIT
       emit(0x1AC02000_u32 | (rm << 16) | (rn << 5) | rd)
     end
 
+    # LSL Wd, Wn, #shift (1..31) via UBFM Wd, Wn, #(32-shift), #(31-shift)
+    def lsl_w_imm(rd : UInt32, rn : UInt32, shift : UInt32) : Nil
+      s = shift & 31_u32
+      if s == 0
+        mov_w(rd, rn)
+      else
+        immr = (32_u32 - s) & 31_u32
+        imms = 31_u32 - s
+        emit(0x53000000_u32 | (immr << 16) | (imms << 10) | (rn << 5) | rd)
+      end
+    end
+
     def lsrv_w(rd : UInt32, rn : UInt32, rm : UInt32) : Nil
       emit(0x1AC02400_u32 | (rm << 16) | (rn << 5) | rd)
     end
@@ -338,10 +350,69 @@ module Awsm::Runtime::JIT
 
     # --- Scalar Floating-Point (Double-Precision D0..D31) ---
 
-    D0 = 0_u32
-    D1 = 1_u32
-    D2 = 2_u32
-    D3 = 3_u32
+    D0  =  0_u32
+    D1  =  1_u32
+    D2  =  2_u32
+    D3  =  3_u32
+    D8  =  8_u32
+    D9  =  9_u32
+    D10 = 10_u32
+    D11 = 11_u32
+    D12 = 12_u32
+    D13 = 13_u32
+    D14 = 14_u32
+    D15 = 15_u32
+
+    # FMOV Dd, Dn (register-to-register double move)
+    def fmov_d(dd : UInt32, dn : UInt32) : Nil
+      emit(0x1E604000_u32 | (dn << 5) | dd)
+    end
+
+    # LDR Dt, [Xn, #byte_offset] (unsigned scaled offset, multiple of 8)
+    def ldr_d(dt : UInt32, rn : UInt32, byte_offset : Int32 = 0) : Nil
+      imm12 = (byte_offset // 8).to_u32
+      emit(0xFD400000_u32 | ((imm12 & 0xFFF_u32) << 10) | (rn << 5) | dt)
+    end
+
+    # STR Dt, [Xn, #byte_offset] (unsigned scaled offset, multiple of 8)
+    def str_d(dt : UInt32, rn : UInt32, byte_offset : Int32 = 0) : Nil
+      imm12 = (byte_offset // 8).to_u32
+      emit(0xFD000000_u32 | ((imm12 & 0xFFF_u32) << 10) | (rn << 5) | dt)
+    end
+
+    # LDR Dt, [Xn, #simm9]! (pre-index pop: ldr d0, [x20, #-8]!)
+    def ldr_d_pre(dt : UInt32, rn : UInt32, simm9 : Int32) : Nil
+      emit(0xFC400C00_u32 | ((simm9.to_u32! & 0x1FF_u32) << 12) | (rn << 5) | dt)
+    end
+
+    # STR Dt, [Xn], #simm9 (post-index push: str d0, [x20], #8)
+    def str_d_post(dt : UInt32, rn : UInt32, simm9 : Int32) : Nil
+      emit(0xFC000400_u32 | ((simm9.to_u32! & 0x1FF_u32) << 12) | (rn << 5) | dt)
+    end
+
+    # STP Dt1, Dt2, [Xn, #simm7*8]! (pre-index)
+    def stp_d_pre(dt1 : UInt32, dt2 : UInt32, rn : UInt32, byte_offset : Int32) : Nil
+      imm7 = ((byte_offset // 8).to_u32! & 0x7F_u32)
+      emit(0x6D800000_u32 | (imm7 << 15) | (dt2 << 10) | (rn << 5) | dt1)
+    end
+
+    # LDP Dt1, Dt2, [Xn], #simm7*8 (post-index)
+    def ldp_d_post(dt1 : UInt32, dt2 : UInt32, rn : UInt32, byte_offset : Int32) : Nil
+      imm7 = ((byte_offset // 8).to_u32! & 0x7F_u32)
+      emit(0x6CC00000_u32 | (imm7 << 15) | (dt2 << 10) | (rn << 5) | dt1)
+    end
+
+    # STP Dt1, Dt2, [Xn, #simm7*8] (signed offset)
+    def stp_d(dt1 : UInt32, dt2 : UInt32, rn : UInt32, byte_offset : Int32) : Nil
+      imm7 = ((byte_offset // 8).to_u32! & 0x7F_u32)
+      emit(0x6D000000_u32 | (imm7 << 15) | (dt2 << 10) | (rn << 5) | dt1)
+    end
+
+    # LDP Dt1, Dt2, [Xn, #simm7*8] (signed offset)
+    def ldp_d(dt1 : UInt32, dt2 : UInt32, rn : UInt32, byte_offset : Int32) : Nil
+      imm7 = ((byte_offset // 8).to_u32! & 0x7F_u32)
+      emit(0x6D400000_u32 | (imm7 << 15) | (dt2 << 10) | (rn << 5) | dt1)
+    end
 
     # FMOV Dd, Xn (bit-cast 64-bit GPR -> double FP register)
     def fmov_d_from_x(dd : UInt32, xn : UInt32) : Nil
