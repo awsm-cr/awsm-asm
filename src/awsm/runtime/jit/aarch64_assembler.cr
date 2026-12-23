@@ -194,6 +194,18 @@ module Awsm::Runtime::JIT
       emit(0x5AC00000_u32 | (rn << 5) | rd)
     end
 
+    def neg_w(rd : UInt32, rm : UInt32) : Nil
+      emit(0x4B0003E0_u32 | (rm << 16) | rd)
+    end
+
+    def sxtb_w(rd : UInt32, rn : UInt32) : Nil
+      emit(0x13001C00_u32 | (rn << 5) | rd)
+    end
+
+    def sxth_w(rd : UInt32, rn : UInt32) : Nil
+      emit(0x13003C00_u32 | (rn << 5) | rd)
+    end
+
     def cmp_w(rn : UInt32, rm : UInt32) : Nil
       emit(0x6B00001F_u32 | (rm << 16) | (rn << 5))
     end
@@ -292,6 +304,31 @@ module Awsm::Runtime::JIT
       emit(0x93407C00_u32 | (rn << 5) | rd)
     end
 
+    def sxtb_x(rd : UInt32, rn : UInt32) : Nil
+      emit(0x93401C00_u32 | (rn << 5) | rd)
+    end
+
+    def sxth_x(rd : UInt32, rn : UInt32) : Nil
+      emit(0x93403C00_u32 | (rn << 5) | rd)
+    end
+
+    def clz_x(rd : UInt32, rn : UInt32) : Nil
+      emit(0xDAC01000_u32 | (rn << 5) | rd)
+    end
+
+    def rbit_x(rd : UInt32, rn : UInt32) : Nil
+      emit(0xDAC00000_u32 | (rn << 5) | rd)
+    end
+
+    def neg_x(rd : UInt32, rm : UInt32) : Nil
+      emit(0xCB0003E0_u32 | (rm << 16) | rd)
+    end
+
+    # LSR Xd, Xn, #shift (1..63) via UBFM Xd, Xn, #shift, #63
+    def lsr_imm(rd : UInt32, rn : UInt32, shift : UInt32) : Nil
+      emit(0xD340FC00_u32 | ((shift & 63_u32) << 16) | (rn << 5) | rd)
+    end
+
     # --- Loads & Stores (unsigned scaled offset) ---
 
     # LDR Xt, [Xn, #byte_offset]  (byte_offset must be multiple of 8, 0..32760)
@@ -346,6 +383,41 @@ module Awsm::Runtime::JIT
     # STRB Wt, [Xn, Xm] (register offset, unscaled)
     def strb_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
       emit(0x38206800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # LDRSB Wt, [Xn, Xm] (signed 8-bit -> 32-bit)
+    def ldrsb_w_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x38E06800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # LDRSB Xt, [Xn, Xm] (signed 8-bit -> 64-bit)
+    def ldrsb_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x38A06800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # LDRH Wt, [Xn, Xm] (unsigned 16-bit -> 32-bit)
+    def ldrh_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x78606800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # LDRSH Wt, [Xn, Xm] (signed 16-bit -> 32-bit)
+    def ldrsh_w_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x78E06800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # LDRSH Xt, [Xn, Xm] (signed 16-bit -> 64-bit)
+    def ldrsh_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x78A06800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # LDRSW Xt, [Xn, Xm] (signed 32-bit -> 64-bit)
+    def ldrsw_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0xB8A06800_u32 | (rm << 16) | (rn << 5) | rt)
+    end
+
+    # STRH Wt, [Xn, Xm] (store 16-bit)
+    def strh_reg(rt : UInt32, rn : UInt32, rm : UInt32) : Nil
+      emit(0x78206800_u32 | (rm << 16) | (rn << 5) | rt)
     end
 
     # --- Scalar Floating-Point (Double-Precision D0..D31) ---
@@ -457,6 +529,64 @@ module Awsm::Runtime::JIT
     # UCVTF Dd, Wn (unsigned 32-bit int -> f64)
     def ucvtf_d_w(dd : UInt32, wn : UInt32) : Nil
       emit(0x1E630000_u32 | (wn << 5) | dd)
+    end
+
+    # SCVTF Dd, Xn (signed 64-bit int -> f64)
+    def scvtf_d_x(dd : UInt32, xn : UInt32) : Nil
+      emit(0x9E620000_u32 | (xn << 5) | dd)
+    end
+
+    # UCVTF Dd, Xn (unsigned 64-bit int -> f64)
+    def ucvtf_d_x(dd : UInt32, xn : UInt32) : Nil
+      emit(0x9E630000_u32 | (xn << 5) | dd)
+    end
+
+    # --- Scalar Single-Precision FP (S0..S31) ---
+
+    def fmov_s_from_w(sd : UInt32, wn : UInt32) : Nil
+      emit(0x1E270000_u32 | (wn << 5) | sd)
+    end
+
+    def fmov_w_from_s(wd : UInt32, sn : UInt32) : Nil
+      emit(0x1E260000_u32 | (sn << 5) | wd)
+    end
+
+    def fadd_s(sd : UInt32, sn : UInt32, sm : UInt32) : Nil
+      emit(0x1E202800_u32 | (sm << 16) | (sn << 5) | sd)
+    end
+
+    def fsub_s(sd : UInt32, sn : UInt32, sm : UInt32) : Nil
+      emit(0x1E203800_u32 | (sm << 16) | (sn << 5) | sd)
+    end
+
+    def fmul_s(sd : UInt32, sn : UInt32, sm : UInt32) : Nil
+      emit(0x1E200800_u32 | (sm << 16) | (sn << 5) | sd)
+    end
+
+    def fdiv_s(sd : UInt32, sn : UInt32, sm : UInt32) : Nil
+      emit(0x1E201800_u32 | (sm << 16) | (sn << 5) | sd)
+    end
+
+    def fcmp_s(sn : UInt32, sm : UInt32) : Nil
+      emit(0x1E202000_u32 | (sm << 16) | (sn << 5))
+    end
+
+    # FCVT Dd, Sn (f32 -> f64)
+    def fcvt_d_s(dd : UInt32, sn : UInt32) : Nil
+      emit(0x1E22C000_u32 | (sn << 5) | dd)
+    end
+
+    # FCVT Sd, Dn (f64 -> f32)
+    def fcvt_s_d(sd : UInt32, dn : UInt32) : Nil
+      emit(0x1E624000_u32 | (dn << 5) | sd)
+    end
+
+    def scvtf_s_w(sd : UInt32, wn : UInt32) : Nil
+      emit(0x1E220000_u32 | (wn << 5) | sd)
+    end
+
+    def ucvtf_s_w(sd : UInt32, wn : UInt32) : Nil
+      emit(0x1E230000_u32 | (wn << 5) | sd)
     end
 
     # LDR Xt, [Xn], #simm9  (post-index)
