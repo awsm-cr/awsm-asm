@@ -1,5 +1,8 @@
 # awsm-asm
 
+> [!WARNING]
+> **Experimental.** The latest release does **not** pass the full WebAssembly 3.0 testsuite, and has known memory-safety bugs. **Do not run untrusted WebAssembly with it.** Progress is tracked by the [conformance suite](https://github.com/awsm-cr/awsm/tree/main/conformance).
+
 [![CI](https://github.com/awsm-cr/awsm-asm/actions/workflows/ci.yml/badge.svg)](https://github.com/awsm-cr/awsm-asm/actions/workflows/ci.yml)
 
 Zero-dependency, general-purpose pure-Crystal native machine code assemblers for **AArch64 (ARM64)** and **x86_64 (System V AMD64)** paired with cross-platform **W^X executable memory** management (`ExecutableBuffer`).
