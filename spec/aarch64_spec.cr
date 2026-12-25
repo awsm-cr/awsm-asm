@@ -9,7 +9,7 @@ private def aarch64(encodings, text : String, & : A ->)
 end
 
 describe Awsm::Asm::AArch64 do
-  encodings = Encodings.new("aarch64", %w[-triple=aarch64 -mattr=+neon,+dit])
+  encodings = Encodings.new("aarch64", %w[-triple=aarch64 -mattr=+neon])
   after_all { encodings.save }
 
   it "encodes integer arithmetic" do
@@ -191,8 +191,6 @@ describe Awsm::Asm::AArch64 do
 
   it "encodes what controls speculation" do
     aarch64(encodings, "dsb sy; isb", &.speculation_barrier)
-    aarch64(encodings, "msr dit, #1", &.msr_dit(true))
-    aarch64(encodings, "msr dit, #0", &.msr_dit(false))
   end
 
   it "resolves jump tables" do

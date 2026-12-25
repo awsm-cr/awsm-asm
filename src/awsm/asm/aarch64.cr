@@ -498,12 +498,6 @@ module Awsm::Asm
       word(0xD503_3FDF_u32)
     end
 
-    # `msr dit, #enabled`: whether the time that instructions take must not depend
-    # on their operands. Needs ARMv8.4.
-    def msr_dit(enabled : Bool) : Nil
-      word(0xD503_405F_u32 | (enabled ? 1_u32 << 8 : 0_u32))
-    end
-
     # :section: Scalar floating point
 
     private def ftype(double : Bool) : UInt32
