@@ -1,5 +1,6 @@
 require "./label"
 
+# Assemblers for AArch64 and x86-64, and memory to run their code in.
 module Awsm::Asm
   # Assembler for AArch64.
   #
