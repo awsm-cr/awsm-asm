@@ -9,7 +9,7 @@ private def aarch64(encodings, text : String, & : A ->)
 end
 
 describe Awsm::Asm::AArch64 do
-  encodings = Encodings.new("aarch64", %w[-triple=aarch64 -mattr=+neon])
+  encodings = Encodings.new("aarch64", %w[-triple=aarch64 -mattr=+neon,+dit])
   after_all { encodings.save }
 
   it "encodes integer arithmetic" do
@@ -64,6 +64,7 @@ describe Awsm::Asm::AArch64 do
     aarch64(encodings, "csinv x1, x2, x3, eq", &.csinv(true, 1, 2, 3, A::Cond::EQ))
     aarch64(encodings, "csneg x1, x2, x3, mi", &.csneg(true, 1, 2, 3, A::Cond::MI))
     aarch64(encodings, "cset w1, ls", &.cset(1, A::Cond::LS))
+    aarch64(encodings, "csetm x1, ls", &.csetm(1, A::Cond::LS))
   end
 
   it "encodes moves" do
@@ -186,6 +187,13 @@ describe Awsm::Asm::AArch64 do
     aarch64(encodings, "dmb ish", &.dmb_ish)
     aarch64(encodings, "cmp w1, w2, uxtb", &.cmp_ext(1, 2, 0))
     aarch64(encodings, "cmp w1, w30, uxth", &.cmp_ext(1, 30, 1))
+  end
+
+  it "encodes what controls speculation" do
+    aarch64(encodings, "csdb", &.csdb)
+    aarch64(encodings, "dsb sy; isb", &.speculation_barrier)
+    aarch64(encodings, "msr dit, #1", &.msr_dit(true))
+    aarch64(encodings, "msr dit, #0", &.msr_dit(false))
   end
 
   it "resolves jump tables" do

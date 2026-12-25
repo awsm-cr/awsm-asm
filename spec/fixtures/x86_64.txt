@@ -1,33 +1,41 @@
 4c01c8  add rax, r9
 44034304  add r8d, dword ptr [rbx + 4]
+4d014a08  add qword ptr [r10 + 8], r9
 4883c305  add rbx, 5
 81c3f4010000  add ebx, 500
 4c09c8  or rax, r9
 440b4304  or r8d, dword ptr [rbx + 4]
+4d094a08  or qword ptr [r10 + 8], r9
 4883cb05  or rbx, 5
 81cbf4010000  or ebx, 500
 4c11c8  adc rax, r9
 44134304  adc r8d, dword ptr [rbx + 4]
+4d114a08  adc qword ptr [r10 + 8], r9
 4883d305  adc rbx, 5
 81d3f4010000  adc ebx, 500
 4c19c8  sbb rax, r9
 441b4304  sbb r8d, dword ptr [rbx + 4]
+4d194a08  sbb qword ptr [r10 + 8], r9
 4883db05  sbb rbx, 5
 81dbf4010000  sbb ebx, 500
 4c21c8  and rax, r9
 44234304  and r8d, dword ptr [rbx + 4]
+4d214a08  and qword ptr [r10 + 8], r9
 4883e305  and rbx, 5
 81e3f4010000  and ebx, 500
 4c29c8  sub rax, r9
 442b4304  sub r8d, dword ptr [rbx + 4]
+4d294a08  sub qword ptr [r10 + 8], r9
 4883eb05  sub rbx, 5
 81ebf4010000  sub ebx, 500
 4c31c8  xor rax, r9
 44334304  xor r8d, dword ptr [rbx + 4]
+4d314a08  xor qword ptr [r10 + 8], r9
 4883f305  xor rbx, 5
 81f3f4010000  xor ebx, 500
 4c39c8  cmp rax, r9
 443b4304  cmp r8d, dword ptr [rbx + 4]
+4d394a08  cmp qword ptr [r10 + 8], r9
 4883fb05  cmp rbx, 5
 81fbf4010000  cmp ebx, 500
 4885fe  test rsi, rdi
@@ -100,6 +108,7 @@ ffd0  call rax
 41ff9600010000  call qword ptr [r14 + 256]
 c3  ret
 0f0b  ud2
+cc  int3
 66410ffec9  paddd xmm1, xmm9
 f2440f5808  addsd xmm9, qword ptr [rax]
 440f28c2  movaps xmm8, xmm2

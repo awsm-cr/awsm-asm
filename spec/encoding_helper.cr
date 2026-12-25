@@ -26,8 +26,7 @@ class Encodings
   private def reference(mc : String, text : String) : String
     output = IO::Memory.new
     Process.run(mc, @flags + ["-show-encoding"], input: IO::Memory.new(text + "\n"), output: output)
-    match = output.to_s.match!(/encoding: \[([^\]]*)\]/)
-    match[1].split(',').map(&.lchop("0x")).join
+    output.to_s.scan(/encoding: \[([^\]]*)\]/).join { |match| match[1].split(',').join(&.lchop("0x")) }
   end
 
   def save : Nil

@@ -17,6 +17,7 @@ describe Awsm::Asm::X86_64 do
     {% for name in %w[add or adc sbb and sub xor cmp] %}
       x86(encodings, "{{name.id}} rax, r9", &.alu(X::Alu::{{name.id.capitalize}}, true, 0, 9_u32))
       x86(encodings, "{{name.id}} r8d, dword ptr [rbx + 4]", &.alu(X::Alu::{{name.id.capitalize}}, false, 8, M.new(3, 4)))
+      x86(encodings, "{{name.id}} qword ptr [r10 + 8], r9", &.alu(X::Alu::{{name.id.capitalize}}, true, M.new(10, 8), 9_u32))
       x86(encodings, "{{name.id}} rbx, 5", &.alu_imm(X::Alu::{{name.id.capitalize}}, true, 3_u32, 5))
       x86(encodings, "{{name.id}} ebx, 500", &.alu_imm(X::Alu::{{name.id.capitalize}}, false, 3_u32, 500))
     {% end %}
@@ -95,6 +96,7 @@ describe Awsm::Asm::X86_64 do
     x86(encodings, "call qword ptr [r14 + 256]", &.call_indirect(M.new(14, 256)))
     x86(encodings, "ret", &.ret)
     x86(encodings, "ud2", &.ud2)
+    x86(encodings, "int3", &.int3)
     code = X.new
     top, finish = code.label, code.label
     code.bind(top)

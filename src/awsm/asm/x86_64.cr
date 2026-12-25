@@ -232,6 +232,11 @@ module Awsm::Asm
       end
     end
 
+    # `op dst, src`
+    def alu(op : Alu, wide : Bool, dst : Mem, src : UInt32) : Nil
+      op(wide, op.value << 3 | 1, src, dst)
+    end
+
     # `op dst, imm`, where a 64-bit operation sign extends *imm*.
     def alu_imm(op : Alu, wide : Bool, dst : Operand, imm : Int32) : Nil
       if -128 <= imm <= 127
@@ -502,6 +507,11 @@ module Awsm::Asm
     # `ret`
     def ret : Nil
       byte(0xC3)
+    end
+
+    # `int3`. After a jump, keeps the processor from running past it.
+    def int3 : Nil
+      byte(0xCC)
     end
 
     # `ud2`

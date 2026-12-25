@@ -284,6 +284,11 @@ module Awsm::Asm
       csinc(false, rd, ZR, ZR, cond.invert)
     end
 
+    # `csetm xd, cond`: all bits of *rd* are ones if *cond* holds.
+    def csetm(rd : UInt32, cond : Cond) : Nil
+      csinv(true, rd, ZR, ZR, cond.invert)
+    end
+
     # :section: Moves
 
     # `mov rd, rm`
@@ -482,6 +487,27 @@ module Awsm::Asm
     # `brk #imm`
     def brk(imm : UInt32 = 0_u32) : Nil
       word(0xD420_0000_u32 | imm << 5)
+    end
+
+    # :section: Speculation
+
+    # `csdb`: what follows does not run with guessed results of conditional
+    # selects.
+    def csdb : Nil
+      word(0xD503_229F_u32)
+    end
+
+    # `dsb sy` and `isb`: nothing after them runs ahead. Belongs after a jump that
+    # the processor might run past.
+    def speculation_barrier : Nil
+      word(0xD503_3F9F_u32)
+      word(0xD503_3FDF_u32)
+    end
+
+    # `msr dit, #enabled`: whether the time that instructions take must not depend
+    # on their operands. Needs ARMv8.4.
+    def msr_dit(enabled : Bool) : Nil
+      word(0xD503_405F_u32 | (enabled ? 1_u32 << 8 : 0_u32))
     end
 
     # :section: Scalar floating point
