@@ -73,6 +73,22 @@ describe Awsm::Asm::X86_64 do
     expect_raises(Awsm::Asm::EncodingError) { X.new.load(true, 0, M.new(0, 0, X::RSP)) }
   end
 
+  it "encodes atomic memory accesses" do
+    x86(encodings, "xchg byte ptr [r10], sil", &.xchg(8, M.new(10), 6))
+    x86(encodings, "xchg word ptr [r10], r11w", &.xchg(16, M.new(10), 11))
+    x86(encodings, "xchg dword ptr [r12 + rax], ecx", &.xchg(32, M.new(12, 0, 0), 1))
+    x86(encodings, "xchg qword ptr [r10], r11", &.xchg(64, M.new(10), 11))
+    {% for name in %w[xadd cmpxchg] %}
+      x86(encodings, "lock {{name.id}} byte ptr [r10], dil", &.lock_{{name.id}}(8, M.new(10), 7))
+      x86(encodings, "lock {{name.id}} word ptr [r10], r9w", &.lock_{{name.id}}(16, M.new(10), 9))
+      x86(encodings, "lock {{name.id}} dword ptr [rax], ecx", &.lock_{{name.id}}(32, M.new(0), 1))
+      x86(encodings, "lock {{name.id}} qword ptr [r10], r11", &.lock_{{name.id}}(64, M.new(10), 11))
+    {% end %}
+    x86(encodings, "mfence", &.mfence)
+    x86(encodings, "test r9d, 7", &.test_imm(9, 7))
+    x86(encodings, "test edi, 3", &.test_imm(7, 3))
+  end
+
   it "encodes control flow" do
     x86(encodings, "jmp r11", &.jmp_indirect(11_u32))
     x86(encodings, "call rax", &.call_indirect(0_u32))

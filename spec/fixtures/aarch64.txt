@@ -187,3 +187,22 @@ c0035fd6  ret
 4100034e  tbl v1.16b, { v2.16b }, v3.16b
 4120044e  tbl v1.16b, { v2.16b, v3.16b }, v4.16b
 4138434e  zip1 v1.8h, v2.8h, v3.8h
+c1ffdf08  ldarb w1, [x30]
+41fc5f08  ldaxrb w1, [x2]
+41fc9f08  stlrb w1, [x2]
+41fc1108  stlxrb w17, w1, [x2]
+c1ffdf48  ldarh w1, [x30]
+41fc5f48  ldaxrh w1, [x2]
+41fc9f48  stlrh w1, [x2]
+41fc1148  stlxrh w17, w1, [x2]
+c1ffdf88  ldar w1, [x30]
+41fc5f88  ldaxr w1, [x2]
+41fc9f88  stlr w1, [x2]
+41fc1188  stlxr w17, w1, [x2]
+c1ffdfc8  ldar x1, [x30]
+41fc5fc8  ldaxr x1, [x2]
+41fc9fc8  stlr x1, [x2]
+41fc11c8  stlxr w17, x1, [x2]
+bf3b03d5  dmb ish
+3f00226b  cmp w1, w2, uxtb
+3f203e6b  cmp w1, w30, uxth

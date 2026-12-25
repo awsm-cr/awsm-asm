@@ -218,6 +218,12 @@ module Awsm::Asm
       subs(sf, ZR, rn, rm)
     end
 
+    # Compares the low `8 << size` bits of *rm*, zero extended, with *rn*, for a
+    # *size* of 0 or 1.
+    def cmp_ext(rn : UInt32, rm : UInt32, size : Int32) : Nil
+      word(0x6B20_0000_u32 | rm << 16 | size.to_u32 << 13 | rn << 5 | ZR)
+    end
+
     # `cmp rn, #imm`
     def cmp_imm(sf : Bool, rn : UInt32, imm : UInt64) : Nil
       subs_imm(sf, ZR, rn, imm)
@@ -381,6 +387,31 @@ module Awsm::Asm
         word({{op}}_u32 | bits(offset // 8, 7) << 15 | rt2 << 10 | rn << 5 | rt)
       end
     {% end %}
+
+    # :section: Atomic memory accesses
+
+    {% for name, op in {ldar: 0x08DF_FC00, ldaxr: 0x085F_FC00} %}
+      # `{{name}} rt, [rn]` of `8 << size` bits, zero extended.
+      def {{name}}(size : Int32, rt : UInt32, rn : UInt32) : Nil
+        word({{op}}_u32 | size.to_u32 << 30 | rn << 5 | rt)
+      end
+    {% end %}
+
+    # `stlr rt, [rn]` of `8 << size` bits.
+    def stlr(size : Int32, rt : UInt32, rn : UInt32) : Nil
+      word(0x089F_FC00_u32 | size.to_u32 << 30 | rn << 5 | rt)
+    end
+
+    # `stlxr rs, rt, [rn]` of `8 << size` bits. *rs* becomes zero if it stored,
+    # and must differ from the other registers.
+    def stlxr(size : Int32, rs : UInt32, rt : UInt32, rn : UInt32) : Nil
+      word(0x0800_FC00_u32 | size.to_u32 << 30 | rs << 16 | rn << 5 | rt)
+    end
+
+    # `dmb ish`
+    def dmb_ish : Nil
+      word(0xD503_3BBF_u32)
+    end
 
     # :section: Control flow
 

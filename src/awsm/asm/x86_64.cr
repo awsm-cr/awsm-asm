@@ -248,6 +248,12 @@ module Awsm::Asm
       op(wide, 0x85, b, a)
     end
 
+    # `test a, imm`, with a 32-bit constant.
+    def test_imm(a : UInt32, imm : Int32) : Nil
+      op(false, 0xF7, 0_u32, a)
+      dword(imm)
+    end
+
     # `imul dst, src`
     def imul(wide : Bool, dst : UInt32, src : Operand) : Nil
       op0f(wide, 0xAF, dst, src)
@@ -388,6 +394,34 @@ module Awsm::Asm
       byte(0x66)
       op(false, 0x89, src, mem)
     end
+
+    # :section: Atomic memory accesses
+
+    # Exchanges the low *bits* of *reg* with memory.
+    def xchg(bits : Int32, mem : Mem, reg : UInt32) : Nil
+      byte(0x66) if bits == 16
+      rex(bits == 64, reg, mem, byte_regs: bits == 8)
+      byte(bits == 8 ? 0x86 : 0x87)
+      modrm(reg, mem)
+    end
+
+    {% for name, opcode in {xadd: 0xC0, cmpxchg: 0xB0} %}
+      # `lock {{name}} mem, reg` of *bits* bits.
+      def lock_{{name}}(bits : Int32, mem : Mem, reg : UInt32) : Nil
+        byte(0x66) if bits == 16
+        byte(0xF0)
+        op0f(bits == 64, bits == 8 ? {{opcode}} : {{opcode}} + 1, reg, mem, byte_regs: bits == 8)
+      end
+    {% end %}
+
+    # `mfence`
+    def mfence : Nil
+      byte(0x0F)
+      byte(0xAE)
+      byte(0xF0)
+    end
+
+    # :section: Extensions
 
     # Zero extends 8 or 16 bits.
     def movzx(bits : Int32, dst : UInt32, src : Operand) : Nil

@@ -80,6 +80,21 @@ b800000000  mov eax, 0
 48c703ffffffff  mov qword ptr [rbx], -1
 4088340b  mov byte ptr [rbx + rcx], sil
 66418903  mov word ptr [r11], ax
+418632  xchg byte ptr [r10], sil
+6645871a  xchg word ptr [r10], r11w
+41870c04  xchg dword ptr [r12 + rax], ecx
+4d871a  xchg qword ptr [r10], r11
+f0410fc03a  lock xadd byte ptr [r10], dil
+66f0450fc10a  lock xadd word ptr [r10], r9w
+f00fc108  lock xadd dword ptr [rax], ecx
+f04d0fc11a  lock xadd qword ptr [r10], r11
+f0410fb03a  lock cmpxchg byte ptr [r10], dil
+66f0450fb10a  lock cmpxchg word ptr [r10], r9w
+f00fb108  lock cmpxchg dword ptr [rax], ecx
+f04d0fb11a  lock cmpxchg qword ptr [r10], r11
+0faef0  mfence
+41f7c107000000  test r9d, 7
+f7c703000000  test edi, 3
 41ffe3  jmp r11
 ffd0  call rax
 41ff9600010000  call qword ptr [r14 + 256]

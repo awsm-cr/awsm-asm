@@ -176,6 +176,18 @@ describe Awsm::Asm::AArch64 do
     aarch64(encodings, "zip1 v1.8h, v2.8h, v3.8h", &.permute(1, 3, 1, 2, 3))
   end
 
+  it "encodes atomic memory accesses" do
+    {% for suffix, size in {"b w1" => 0, "h w1" => 1, " w1" => 2, " x1" => 3} %}
+      aarch64(encodings, "ldar{{suffix.id}}, [x30]", &.ldar({{size}}, 1, 30))
+      aarch64(encodings, "ldaxr{{suffix.id}}, [x2]", &.ldaxr({{size}}, 1, 2))
+      aarch64(encodings, "stlr{{suffix.id}}, [x2]", &.stlr({{size}}, 1, 2))
+      aarch64(encodings, "stlxr{{suffix.split(" ")[0].id}} w17, {{suffix.split(" ")[1].id}}, [x2]", &.stlxr({{size}}, 17, 1, 2))
+    {% end %}
+    aarch64(encodings, "dmb ish", &.dmb_ish)
+    aarch64(encodings, "cmp w1, w2, uxtb", &.cmp_ext(1, 2, 0))
+    aarch64(encodings, "cmp w1, w30, uxth", &.cmp_ext(1, 30, 1))
+  end
+
   it "resolves jump tables" do
     code = A.new
     table, target = code.label, code.label

@@ -4,8 +4,8 @@
 
 Assemblers for AArch64 and x86-64 in pure Crystal, and executable memory to run their output in. It powers [`awsm-jit`](https://github.com/awsm-cr/awsm-jit) but knows nothing about WebAssembly, so you can build any just-in-time compiler with it.
 
-- `Awsm::Asm::AArch64` covers the base instructions, floating point and NEON.
-- `Awsm::Asm::X86_64` covers the base instructions and SSE up to 4.1.
+- `Awsm::Asm::AArch64` covers the base instructions, exclusive and ordered memory accesses, floating point and NEON.
+- `Awsm::Asm::X86_64` covers the base instructions, `lock`ed ones and SSE up to 4.1.
 - `Awsm::Asm::ExecutableRegion` and `ExecutableBuffer` hold code. Memory is never writable and executable through the same address at the same time.
 
 Either assembler works on any host. Every instruction is tested against the output of LLVM's assembler.
