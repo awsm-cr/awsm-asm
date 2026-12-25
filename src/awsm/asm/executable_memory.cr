@@ -25,7 +25,12 @@ module Awsm::Asm
       fun ftruncate(fd : Int32, size : Int64) : Int32
       fun close(fd : Int32) : Int32
       {% if flag?(:aarch64) %}
+        SYS_MEMBARRIER = 283
+        # Makes all threads of the process discard instructions fetched ahead.
+        MEMBARRIER_SYNC_CORE          = 1 << 5
+        MEMBARRIER_REGISTER_SYNC_CORE = 1 << 6
         fun __clear_cache(start : Void*, finish : Void*) : Void
+        fun syscall(number : LibC::Long, ...) : LibC::Long
       {% end %}
     {% end %}
     fun mmap(addr : Void*, len : LibC::SizeT, prot : Int32, flags : Int32, fd : Int32, offset : Int64) : Void*
@@ -77,6 +82,9 @@ module Awsm::Asm
         LibMap.munmap(Pointer(Void).new(start + SIZE), tail) if tail > 0
         @base = Pointer(UInt8).new(start)
         @writable = map_twice
+        {% if flag?(:aarch64) %}
+          LibMap.syscall(LibMap::SYS_MEMBARRIER, LibMap::MEMBARRIER_REGISTER_SYNC_CORE, 0, 0)
+        {% end %}
       {% end %}
     end
 
@@ -151,6 +159,9 @@ module Awsm::Asm
         bytes.copy_to(@writable + offset, bytes.size)
         {% if flag?(:aarch64) %}
           LibMap.__clear_cache((@base + offset).as(Void*), (@base + offset + bytes.size).as(Void*))
+          # Other processors may have fetched what was at these addresses before.
+          # Kernels before 4.16 do not know the call, which is why it may fail.
+          LibMap.syscall(LibMap::SYS_MEMBARRIER, LibMap::MEMBARRIER_SYNC_CORE, 0, 0)
         {% end %}
       {% end %}
     end
