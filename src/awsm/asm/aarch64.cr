@@ -147,6 +147,11 @@ module Awsm::Asm
       end
     {% end %}
 
+    # `add rd, rn, wm, uxtw`: adds the lower half of *rm*.
+    def add_narrow(rd : UInt32, rn : UInt32, rm : UInt32) : Nil
+      word(0x8B20_4000_u32 | rm << 16 | rn << 5 | rd)
+    end
+
     {% for name, op in {add: 0x1100_0000, adds: 0x3100_0000, sub: 0x5100_0000, subs: 0x7100_0000} %}
       # `{{name}} rd, rn, #imm`. *imm* must satisfy `AArch64.arith_imm?`.
       def {{name}}_imm(sf : Bool, rd : UInt32, rn : UInt32, imm : UInt64) : Nil
@@ -358,15 +363,17 @@ module Awsm::Asm
       true
     end
 
-    # `ldr`/`str` with a register offset, `[rn, rm]` or `[rn, rm, lsl #size]`.
-    def ldst_reg(size : Int32, opc : UInt32, rt : UInt32, rn : UInt32, rm : UInt32, fp : Bool = false, scaled : Bool = false) : Nil
-      word(0x3820_6800_u32 | size.to_u32 << 30 | (fp ? 1_u32 << 26 : 0_u32) | opc << 22 | rm << 16 |
+    # `ldr`/`str` with a register offset, `[rn, rm]` or `[rn, rm, lsl #size]`. With
+    # *narrow*, only the lower half of *rm* counts: `[rn, wm, uxtw]`.
+    def ldst_reg(size : Int32, opc : UInt32, rt : UInt32, rn : UInt32, rm : UInt32, fp : Bool = false, scaled : Bool = false,
+                 narrow : Bool = false) : Nil
+      word((narrow ? 0x3820_4800_u32 : 0x3820_6800_u32) | size.to_u32 << 30 | (fp ? 1_u32 << 26 : 0_u32) | opc << 22 | rm << 16 |
            (scaled ? 1_u32 << 12 : 0_u32) | rn << 5 | rt)
     end
 
-    # `ldr`/`str` of a 128-bit register with a register offset.
-    def ldst_q_reg(load : Bool, rt : UInt32, rn : UInt32, rm : UInt32) : Nil
-      word(0x3CA0_6800_u32 | (load ? 1_u32 << 22 : 0_u32) | rm << 16 | rn << 5 | rt)
+    # `ldr`/`str` of a 128-bit register with a register offset, like `#ldst_reg`.
+    def ldst_q_reg(load : Bool, rt : UInt32, rn : UInt32, rm : UInt32, narrow : Bool = false) : Nil
+      word((narrow ? 0x3CA0_4800_u32 : 0x3CA0_6800_u32) | (load ? 1_u32 << 22 : 0_u32) | rm << 16 | rn << 5 | rt)
     end
 
     # Loads a 64-bit register.
