@@ -69,6 +69,8 @@
 413c4093  sxth x1, w2
 417c4093  sxtw x1, w2
 41b0839a  csel x1, x2, x3, lt
+20005efa  ccmp x1, x30, #0, eq
+20b0427a  ccmp w1, w2, #0, lt
 4184831a  csinc w1, w2, w3, hi
 410083da  csinv x1, x2, x3, eq
 414483da  csneg x1, x2, x3, mi

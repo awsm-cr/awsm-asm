@@ -66,6 +66,29 @@ module Awsm::Asm
     # Processors fetch and cache decoded instructions in blocks of up to 32 bytes.
     private ALIGNMENT = 32_u64
 
+    # One bit for each place that a region can have in 48 bits of address space,
+    # which says if one is there. Takes no memory where no bit was ever set.
+    @@places : Atomic(UInt64)* = begin
+      size = (1_u64 << 48) // SIZE // 8
+      map = LibMap.mmap(Pointer(Void).null, size, LibMap::PROT_READ | LibMap::PROT_WRITE, LibMap::MAP_PRIVATE | LibMap::MAP_ANON | LibMap::MAP_RESERVE, -1, 0)
+      raise MemoryError.new("mmap failed: #{Errno.value.message}") if map.address == UInt64::MAX
+      map.as(Atomic(UInt64)*)
+    end
+
+    # :nodoc:
+    # Whether *address* is in a region. Can be asked in a signal handler, once there
+    # has been a region.
+    def self.include?(address : UInt64) : Bool
+      place = address // SIZE
+      address >> 48 == 0 && @@places[place // 64].get(:acquire).bit(place % 64) == 1
+    end
+
+    protected def self.mark(base : UInt8*, present : Bool) : Nil
+      place = base.address // SIZE
+      word, bit = @@places + place // 64, 1_u64 << (place % 64)
+      present ? word.value.or(bit) : word.value.and(~bit)
+    end
+
     @writable : UInt8* = Pointer(UInt8).null
     @used : Atomic(UInt64)
 
@@ -89,6 +112,7 @@ module Awsm::Asm
           LibMap.syscall(LibMap::SYS_MEMBARRIER, LibMap::MEMBARRIER_REGISTER_SYNC_CORE, 0, 0)
         {% end %}
       {% end %}
+      ExecutableRegion.mark(@base, true)
     end
 
     private def anonymous : Int32
@@ -172,6 +196,7 @@ module Awsm::Asm
     # :nodoc:
     def finalize
       return if @base.null?
+      ExecutableRegion.mark(@base, false)
       LibMap.munmap(@writable.as(Void*), SIZE) unless @writable.null? || @writable == @base
       LibMap.munmap(@base.as(Void*), SIZE)
     end

@@ -60,6 +60,8 @@ describe Awsm::Asm::AArch64 do
 
   it "encodes conditional operations" do
     aarch64(encodings, "csel x1, x2, x3, lt", &.csel(true, 1, 2, 3, A::Cond::LT))
+    aarch64(encodings, "ccmp x1, x30, #0, eq", &.ccmp(true, 1, 30, A::Cond::EQ))
+    aarch64(encodings, "ccmp w1, w2, #0, lt", &.ccmp(false, 1, 2, A::Cond::LT))
     aarch64(encodings, "csinc w1, w2, w3, hi", &.csinc(false, 1, 2, 3, A::Cond::HI))
     aarch64(encodings, "csinv x1, x2, x3, eq", &.csinv(true, 1, 2, 3, A::Cond::EQ))
     aarch64(encodings, "csneg x1, x2, x3, mi", &.csneg(true, 1, 2, 3, A::Cond::MI))

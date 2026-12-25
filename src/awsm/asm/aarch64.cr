@@ -223,6 +223,12 @@ module Awsm::Asm
       subs(sf, ZR, rn, rm)
     end
 
+    # Compares *rn* with *rm* if *cond* holds, and otherwise clears all flags,
+    # which means "not equal".
+    def ccmp(sf : Bool, rn : UInt32, rm : UInt32, cond : Cond) : Nil
+      word(sf(sf) | 0x7A40_0000_u32 | rm << 16 | cond.value.to_u32 << 12 | rn << 5)
+    end
+
     # Compares the low `8 << size` bits of *rm*, zero extended, with *rn*, for a
     # *size* of 0 or 1.
     def cmp_ext(rn : UInt32, rm : UInt32, size : Int32) : Nil
