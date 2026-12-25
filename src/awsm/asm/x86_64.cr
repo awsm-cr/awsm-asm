@@ -157,6 +157,32 @@ module Awsm::Asm
       8.times { |i| byte(value >> (8 * i)) }
     end
 
+    # Fills up with instructions that do nothing until the offset is a multiple of
+    # *size*, a power of two.
+    def align(size : Int32) : Nil
+      missing = -offset & (size - 1)
+      while missing > 0
+        count = Math.min(missing, 9)
+        missing -= count
+        case count
+        when 1 then byte(0x90)
+        when 2 then byte(0x66); byte(0x90)
+        else
+          if count == 6 || count == 9
+            byte(0x66)
+            count -= 1
+          end
+          # `nop [rax + rax + disp]`, with parts left out.
+          byte(0x0F)
+          byte(0x1F)
+          modrm = {0x00, 0x40, 0x44, 0, 0x80, 0x84}[count - 3]
+          byte(modrm)
+          byte(0) if modrm & 7 == 4
+          (count - (modrm & 7 == 4 ? 4 : 3)).times { byte(0) }
+        end
+      end
+    end
+
     private def fixup(target : Label) : Nil
       @fixups << {@code.size, target.id, @code.size + 4}
       dword(0)

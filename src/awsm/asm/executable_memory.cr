@@ -63,6 +63,9 @@ module Awsm::Asm
     # Bytes reserved at the start of the region for `write_header`.
     HEADER = 64
 
+    # Processors fetch and cache decoded instructions in blocks of up to 32 bytes.
+    private ALIGNMENT = 32_u64
+
     @writable : UInt8* = Pointer(UInt8).null
     @used : Atomic(UInt64)
 
@@ -129,10 +132,10 @@ module Awsm::Asm
       end
     {% end %}
 
-    # Copies *code* into the region and returns its address, aligned to 16
+    # Copies *code* into the region and returns its address, aligned to 32
     # bytes, or nil if the region is full. Safe to call from several threads.
     def write(code : Bytes) : UInt8*?
-      size = (code.size.to_u64 + 15) & ~15_u64
+      size = (code.size.to_u64 + ALIGNMENT - 1) & ~(ALIGNMENT - 1)
       offset = @used.get
       loop do
         return if offset + size > SIZE

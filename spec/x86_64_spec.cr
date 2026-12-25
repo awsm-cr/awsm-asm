@@ -134,4 +134,34 @@ describe Awsm::Asm::X86_64 do
     code.jmp(code.label)
     expect_raises(Awsm::Asm::EncodingError, "never bound") { code.finish }
   end
+
+  it "fills up to a boundary with instructions that do nothing" do
+    {"nop", "nop", "nop dword ptr [rax]", "nop dword ptr [rax]", "nop dword ptr [rax + rax]", "nop word ptr [rax + rax]",
+     "nop dword ptr [rax]", "nop dword ptr [rax + rax]", "nop word ptr [rax + rax]"}.each_with_index(1) do |text, size|
+      code = X.new
+      (16 - size).times { code.ret }
+      code.align(16)
+      bytes = code.finish
+      bytes.size.should eq 16
+      nop = bytes[16 - size, size]
+      decode_nop(nop).should eq({text, size})
+      code = X.new
+      code.align(32)
+      code.offset.should eq 0
+      code.ret
+      code.align(32)
+      code.offset.should eq 32
+    end
+  end
+end
+
+# The text and length of the instruction that *code* starts with.
+private def decode_nop(code : Bytes) : {String, Int32}
+  short = code[0] == 0x66
+  code = code[1..] if short
+  return {"nop", short ? 2 : 1} if code[0] == 0x90
+  code[0, 2].should eq Bytes[0x0f, 0x1f]
+  indexed = code[2] & 7 == 4
+  size = 3 + (indexed ? 1 : 0) + {0, 1, 4}[code[2] >> 6] + (short ? 1 : 0)
+  {"nop #{short ? "" : "d"}word ptr [rax#{" + rax" if indexed}]", size}
 end

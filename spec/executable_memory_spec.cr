@@ -19,7 +19,7 @@ describe Awsm::Asm::ExecutableRegion do
     call(first).should eq(42)
     call(second).should eq(0x0123456789ABCDEF)
     (first.address & ~(Awsm::Asm::ExecutableRegion::SIZE - 1)).should eq(region.base.address)
-    (second.address % 16).should eq(0)
+    (second.address % 32).should eq(0)
   end
 
   it "keeps a header at its start" do
