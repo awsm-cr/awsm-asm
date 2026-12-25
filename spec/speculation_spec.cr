@@ -20,4 +20,16 @@ describe Awsm::Asm::Speculation do
     Awsm::Asm::Speculation.guard(pointer, 1, 1).value.should eq 7
     Awsm::Asm::Speculation.guard(pointer, 2, 1).null?.should be_true
   end
+
+  it "keeps ranges within the bounds and empties others" do
+    values = Pointer(UInt32).malloc(4)
+    range = ->(index : UInt64, count : UInt64) { Awsm::Asm::Speculation.range(values, index, count, 4_u64) }
+    range.call(1_u64, 3_u64).should eq({values + 1, 3_u64})
+    range.call(4_u64, 0_u64).should eq({values + 4, 0_u64})
+    nothing = {Pointer(UInt32).null, 0_u64}
+    range.call(1_u64, 4_u64).should eq nothing
+    range.call(5_u64, 0_u64).should eq nothing
+    range.call(UInt64::MAX, 2_u64).should eq nothing
+    range.call(5_u64, UInt64::MAX).should eq nothing
+  end
 end

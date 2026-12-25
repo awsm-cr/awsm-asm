@@ -190,7 +190,6 @@ describe Awsm::Asm::AArch64 do
   end
 
   it "encodes what controls speculation" do
-    aarch64(encodings, "csdb", &.csdb)
     aarch64(encodings, "dsb sy; isb", &.speculation_barrier)
     aarch64(encodings, "msr dit, #1", &.msr_dit(true))
     aarch64(encodings, "msr dit, #0", &.msr_dit(false))

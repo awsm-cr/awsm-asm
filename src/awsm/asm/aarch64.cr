@@ -491,12 +491,6 @@ module Awsm::Asm
 
     # :section: Speculation
 
-    # `csdb`: what follows does not run with guessed results of conditional
-    # selects.
-    def csdb : Nil
-      word(0xD503_229F_u32)
-    end
-
     # `dsb sy` and `isb`: nothing after them runs ahead. Belongs after a jump that
     # the processor might run past.
     def speculation_barrier : Nil

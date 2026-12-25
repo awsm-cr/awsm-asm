@@ -19,8 +19,7 @@ module Awsm::Asm
       {% elsif flag?(:aarch64) %}
         result = uninitialized UInt64
         asm("cmp $2, $3
-             csel $0, $1, xzr, ls
-             csdb" : "=r"(result) : "r"(value), "r"(index), "r"(limit) : "cc")
+             csel $0, $1, xzr, ls" : "=r"(result) : "r"(value), "r"(index), "r"(limit) : "cc")
         result
       {% elsif flag?(:x86_64) %}
         # The operands are in the order of AT&T: this subtracts *index*.
@@ -36,6 +35,16 @@ module Awsm::Asm
     @[AlwaysInline]
     def self.guard(value : Pointer(T), index : UInt64, limit : UInt64) : Pointer(T) forall T
       Pointer(T).new(guard(value.address, index, limit))
+    end
+
+    # The address of *count* values from *index* on, and *count*, or null and zero
+    # if they are not all among the *size* values at *base*. Copying starts at
+    # either end, so both matter.
+    @[AlwaysInline]
+    def self.range(base : Pointer(T), index : UInt64, count : UInt64, size : UInt64) : {Pointer(T), UInt64} forall T
+      rest = size &- index
+      start = Pointer(T).new(base.address &+ index &* sizeof(T))
+      {guard(guard(start, index, size), count, rest), guard(guard(count, index, size), count, rest)}
     end
   end
 end

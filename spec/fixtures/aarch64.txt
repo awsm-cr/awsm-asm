@@ -207,7 +207,6 @@ c1ffdfc8  ldar x1, [x30]
 bf3b03d5  dmb ish
 3f00226b  cmp w1, w2, uxtb
 3f203e6b  cmp w1, w30, uxth
-9f2203d5  csdb
 9f3f03d5df3f03d5  dsb sy; isb
 5f4103d5  msr dit, #1
 5f4003d5  msr dit, #0
