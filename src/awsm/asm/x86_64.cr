@@ -296,6 +296,16 @@ module Awsm::Asm
       dword(imm)
     end
 
+    # `rdx:rax = rax * factor`, for unsigned 64-bit numbers.
+    def mul_wide(factor : UInt32) : Nil
+      op(true, 0xF7, 4_u32, factor)
+    end
+
+    # `rdx:rax = rax * factor`, for signed 64-bit numbers.
+    def imul_wide(factor : UInt32) : Nil
+      op(true, 0xF7, 5_u32, factor)
+    end
+
     # Unsigned division of `rdx:rax`.
     def div(wide : Bool, divisor : UInt32) : Nil
       op(wide, 0xF7, 6_u32, divisor)
@@ -559,6 +569,16 @@ module Awsm::Asm
     def sse(prefix : Prefix, opcode : Int, dst : UInt32, src : Operand, wide : Bool = false) : Nil
       byte(prefix.value) unless prefix.none?
       op0f(wide, opcode, dst, src)
+    end
+
+    # An SSE instruction whose operand is the memory at *src*.
+    def sse_label(prefix : Prefix, opcode : Int, dst : UInt32, src : Label) : Nil
+      byte(prefix.value) unless prefix.none?
+      byte(0x44) if dst >= 8
+      byte(0x0F)
+      byte(opcode)
+      byte((dst & 7) << 3 | 5)
+      fixup(src)
     end
 
     # An SSE instruction from the `0F 38` map.

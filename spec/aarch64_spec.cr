@@ -26,6 +26,8 @@ describe Awsm::Asm::AArch64 do
     {% end %}
     aarch64(encodings, "madd x1, x2, x3, x4", &.madd(true, 1, 2, 3, 4))
     aarch64(encodings, "msub w1, w2, w3, w4", &.msub(false, 1, 2, 3, 4))
+    aarch64(encodings, "umulh x1, x2, x3", &.umulh(1, 2, 3))
+    aarch64(encodings, "smulh x1, x2, x3", &.smulh(1, 2, 3))
     aarch64(encodings, "mul x1, x2, x3", &.mul(true, 1, 2, 3))
     aarch64(encodings, "cmp x1, x2", &.cmp(true, 1, 2))
     aarch64(encodings, "cmp w1, #7", &.cmp_imm(false, 1, 7))
@@ -125,6 +127,14 @@ describe Awsm::Asm::AArch64 do
     aarch64(encodings, "b.ne #0") { |a| a.label.tap { |l| a.bind(l) }.tap { |l| a.b_cond(A::Cond::NE, l) } }
     aarch64(encodings, "cbz x1, #4") { |a| a.label.tap { |l| a.cbz(true, 1, l) }.tap { |l| a.bind(l) } }
     aarch64(encodings, "cbnz w1, #4") { |a| a.label.tap { |l| a.cbnz(false, 1, l) }.tap { |l| a.bind(l) } }
+    {false, true}.each_with_index do |vector, i|
+      masm = A.new
+      target = masm.label
+      masm.ldr_label(vector, 1_u32 + i, target)
+      masm.align(8)
+      masm.bind(target)
+      encodings.check("ldr #{vector ? "q2" : "d1"}, #8", masm.finish[0, 4])
+    end
     aarch64(encodings, "adr x1, #4") { |a| a.label.tap { |l| a.adr(1, l) }.tap { |l| a.bind(l) } }
     aarch64(encodings, "ldr d1, #4") { |a| a.label.tap { |l| a.ldr_literal(1, l) }.tap { |l| a.bind(l) } }
     aarch64(encodings, "ldr q1, #4") { |a| a.label.tap { |l| a.ldr_literal(1, l, quad: true) }.tap { |l| a.bind(l) } }

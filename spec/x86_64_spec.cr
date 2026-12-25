@@ -25,6 +25,8 @@ describe Awsm::Asm::X86_64 do
     x86(encodings, "imul eax, r12d", &.imul(false, 0, 12_u32))
     x86(encodings, "imul rax, rcx, 1000", &.imul_imm(true, 0, 1_u32, 1000))
     x86(encodings, "div r9", &.div(true, 9))
+    x86(encodings, "mul r10", &.mul_wide(10))
+    x86(encodings, "imul r9", &.imul_wide(9))
     x86(encodings, "idiv ecx", &.idiv(false, 1))
     x86(encodings, "cqo", &.cdq(true))
     x86(encodings, "cdq", &.cdq(false))
@@ -114,6 +116,15 @@ describe Awsm::Asm::X86_64 do
     x86(encodings, "paddd xmm1, xmm9", &.sse(X::Prefix::P66, 0xFE, 1, 9_u32))
     x86(encodings, "addsd xmm9, qword ptr [rax]", &.sse(X::Prefix::F2, 0x58, 9, M.new(0)))
     x86(encodings, "movaps xmm8, xmm2", &.movaps(8, 2))
+    {"movaps xmm9, xmmword ptr [rip + 4]" => {X::Prefix::None, 0x28, 9_u32}, "movq xmm1, qword ptr [rip + 4]" => {X::Prefix::F3, 0x7E, 1_u32}}.each do |text, (prefix, opcode, register)|
+      masm = X.new
+      target = masm.label
+      masm.sse_label(prefix, opcode, register, target)
+      size = masm.offset
+      masm.dword(0)
+      masm.bind(target)
+      encodings.check(text, masm.finish[0, size])
+    end
     x86(encodings, "movq xmm1, rax", &.sse(X::Prefix::P66, 0x6E, 1, 0_u32, wide: true))
     x86(encodings, "pshufb xmm9, xmm2", &.sse38(0x00, 9, 2_u32))
     x86(encodings, "roundsd xmm1, xmm2, 9", &.sse3a(0x0B, 1, 2_u32, 9))

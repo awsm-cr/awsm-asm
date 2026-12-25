@@ -215,3 +215,7 @@ bf3a03d5  dmb ishst
 3f00226b  cmp w1, w2, uxtb
 3f203e6b  cmp w1, w30, uxth
 9f3f03d5df3f03d5  dsb sy; isb
+417cc39b  umulh x1, x2, x3
+417c439b  smulh x1, x2, x3
+4100005c  ldr d1, #8
+4200009c  ldr q2, #8

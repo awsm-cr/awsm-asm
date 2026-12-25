@@ -213,6 +213,16 @@ module Awsm::Asm
       word(0x1B00_8000_u32 | sf(sf) | rm << 16 | ra << 10 | rn << 5 | rd)
     end
 
+    # `umulh xd, xn, xm`: the high half of an unsigned product.
+    def umulh(rd : UInt32, rn : UInt32, rm : UInt32) : Nil
+      word(0x9BC0_7C00_u32 | rm << 16 | rn << 5 | rd)
+    end
+
+    # `smulh xd, xn, xm`: the high half of a signed product.
+    def smulh(rd : UInt32, rn : UInt32, rm : UInt32) : Nil
+      word(0x9B40_7C00_u32 | rm << 16 | rn << 5 | rd)
+    end
+
     # `mul rd, rn, rm`
     def mul(sf : Bool, rd : UInt32, rn : UInt32, rm : UInt32) : Nil
       madd(sf, rd, rn, rm, ZR)
@@ -484,6 +494,19 @@ module Awsm::Asm
     def ldr_literal(rt : UInt32, target : Label, quad : Bool = false) : Nil
       @fixups << {@code.size, target.id, Fix::Branch19, 0}
       word((quad ? 0x9C00_0000_u32 : 0x5C00_0000_u32) | rt)
+    end
+
+    # `ldr dt, target`, or `ldr qt, target` if *vector*.
+    def ldr_label(vector : Bool, rt : UInt32, target : Label) : Nil
+      @fixups << {@code.size, target.id, Fix::Branch19, 0}
+      word((vector ? 0x9C00_0000_u32 : 0x5C00_0000_u32) | rt)
+    end
+
+    # Aligns what follows to *size* bytes.
+    def align(size : Int32) : Nil
+      while @code.size * 4 % size != 0
+        word(0_u32)
+      end
     end
 
     # Emits the 32-bit distance from *base* to *target*, for jump tables.
