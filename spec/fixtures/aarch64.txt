@@ -205,6 +205,8 @@ c1ffdfc8  ldar x1, [x30]
 41fc9fc8  stlr x1, [x2]
 41fc11c8  stlxr w17, x1, [x2]
 bf3b03d5  dmb ish
+bf3a03d5  dmb ishst
+3f2003d5  yield
 3f00226b  cmp w1, w2, uxtb
 3f203e6b  cmp w1, w30, uxth
 9f3f03d5df3f03d5  dsb sy; isb

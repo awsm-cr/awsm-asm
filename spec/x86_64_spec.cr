@@ -86,6 +86,7 @@ describe Awsm::Asm::X86_64 do
       x86(encodings, "lock {{name.id}} qword ptr [r10], r11", &.lock_{{name.id}}(64, M.new(10), 11))
     {% end %}
     x86(encodings, "mfence", &.mfence)
+    x86(encodings, "pause", &.pause)
     x86(encodings, "test r9d, 7", &.test_imm(9, 7))
     x86(encodings, "test edi, 3", &.test_imm(7, 3))
   end

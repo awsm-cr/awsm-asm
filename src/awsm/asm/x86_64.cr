@@ -426,6 +426,12 @@ module Awsm::Asm
       byte(0xF0)
     end
 
+    # `pause`, a hint that the thread waits in a loop.
+    def pause : Nil
+      byte(0xF3)
+      byte(0x90)
+    end
+
     # :section: Extensions
 
     # Zero extends 8 or 16 bits.

@@ -418,6 +418,16 @@ module Awsm::Asm
       word(0xD503_3BBF_u32)
     end
 
+    # `dmb ishst`, which keeps stores in order.
+    def dmb_ishst : Nil
+      word(0xD503_3ABF_u32)
+    end
+
+    # `yield`, a hint that the thread waits in a loop.
+    def yield_hint : Nil
+      word(0xD503_203F_u32)
+    end
+
     # :section: Control flow
 
     # `b label`

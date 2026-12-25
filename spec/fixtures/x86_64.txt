@@ -101,6 +101,7 @@ f0410fb03a  lock cmpxchg byte ptr [r10], dil
 f00fb108  lock cmpxchg dword ptr [rax], ecx
 f04d0fb11a  lock cmpxchg qword ptr [r10], r11
 0faef0  mfence
+f390  pause
 41f7c107000000  test r9d, 7
 f7c703000000  test edi, 3
 41ffe3  jmp r11

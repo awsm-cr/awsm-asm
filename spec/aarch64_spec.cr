@@ -185,6 +185,8 @@ describe Awsm::Asm::AArch64 do
       aarch64(encodings, "stlxr{{suffix.split(" ")[0].id}} w17, {{suffix.split(" ")[1].id}}, [x2]", &.stlxr({{size}}, 17, 1, 2))
     {% end %}
     aarch64(encodings, "dmb ish", &.dmb_ish)
+    aarch64(encodings, "dmb ishst", &.dmb_ishst)
+    aarch64(encodings, "yield", &.yield_hint)
     aarch64(encodings, "cmp w1, w2, uxtb", &.cmp_ext(1, 2, 0))
     aarch64(encodings, "cmp w1, w30, uxth", &.cmp_ext(1, 30, 1))
   end
