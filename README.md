@@ -18,6 +18,7 @@ Add this to your `shard.yml` and run `shards install`:
 dependencies:
   awsm-asm:
     github: awsm-cr/awsm-asm
+    version: ~> 0.1.0
 ```
 
 ## Usage
